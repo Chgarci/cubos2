@@ -49,6 +49,8 @@ export const traducciones = {
         pais_no_especificado: "No especificado",
         competicion_singular: "competición",
         competicion_plural: "Competiciones",
+        copyrightDerechos: "Todos los derechos reservados.",
+        disclaimerTexto: "Este sitio web es un proyecto personal, independiente y sin fines de lucro. No está afiliado, respaldado, asociado ni patrocinado oficialmente por la World Cube Association (WCA). Todos los datos de competiciones y marcas mostrados son públicos, se obtienen a partir de herramientas de código abierto de la comunidad en GitHub y pertenecen a sus respectivos titulares.",
     
         // Barra de navegación
         navResultados: "PR y Resultados",
@@ -87,12 +89,15 @@ export const traducciones = {
         single_corto: "Single",
         average_corto: "Average",
         pr_empate_sufijo: " (empate)",
+        competidor_sin_resultados: "Este competidor todavía no tiene resultados.",
+        nunca_pr: "Nunca ha conseguido un PR",
     
         // Estados y flujos intermedios de los buscadores
         buscando_por_nombre: "Buscando por nombre...",
         sin_resultados_nombre: "No se encontró ningún competidor con ese nombre.",
         multiples_resultados: "Hay varios resultados, elige uno:",
         escribe_id_o_nombre: "Escribe un WCA ID o un nombre para buscar",
+        cargando_fechas: "Cargando fechas... ({hechas}/{total})",
     
         // Gestión centralizada de errores (API e Interfaz)
         errorPerfil: "No se pudo encontrar el perfil. Comprueba el WCA ID y tu conexión.",
@@ -116,7 +121,7 @@ export const traducciones = {
         placeholderAttempt5: "e.j., 8.50 or DNF",
         resBPA: "BPA (Mejor media posible):",
         resWPA: "WPA (Peor media posible):",
-        resActual: "Current average:",
+        resActual: "Media actual:",
     
         // Diccionarios específicos
         paises: {
@@ -393,6 +398,8 @@ export const traducciones = {
         pais_no_especificado: "Not specified",
         competicion_singular: "competition",
         competicion_plural: "Competitions",
+        copyrightDerechos: "All rights reserved.",
+        disclaimerTexto: "This website is a personal, independent, non-profit project. It is not affiliated with, endorsed by, associated with, or officially sponsored by the World Cube Association (WCA). All competition data and results shown are public, obtained from community open-source tools on GitHub, and belong to their respective owners.",
 
         // Barra de navegación
         navResultados: "PRs & Results",
@@ -431,13 +438,16 @@ export const traducciones = {
         sin_pr: "No PR",
         single_corto: "Single",
         average_corto: "Average",
-        pr_empate_sufijo: " (tie)", 
+        pr_empate_sufijo: " (tie)",
+        competidor_sin_resultados: "This competitor has no results yet.",
+        nunca_pr: "Has never achieved a PR",
 
         // Mensajes de la interfaz de búsqueda / Estados y flujos intermedios de los buscadores
         buscando_por_nombre: "Searching by name...",
         sin_resultados_nombre: "No competitor found with that name.",
         multiples_resultados: "Multiple results found, please choose one:",
-        escribe_id_o_nombre: "Enter a WCA ID or name to search", 
+        escribe_id_o_nombre: "Enter a WCA ID or name to search",
+        cargando_fechas: "Loading dates... ({hechas}/{total})",
 
 
         // Gestión centralizada de errores (API e Interfaz)

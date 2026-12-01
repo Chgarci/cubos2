@@ -28,6 +28,43 @@ let idiomaActual =
     localStorage.getItem("cubestats-idioma") || 
     (IDIOMAS_SOPORTADOS.includes(idiomaNavegador) ? idiomaNavegador : "es"); // "es" actúa como fallback si el navegador tiene un idioma no soportado (como alemán)
 
+// Guarda clave + variables en el DOM para poder re-traducir al cambiar de idioma.
+// Sin clave, limpia el mensaje y los atributos asociados.
+export function aplicarMensajeI18n(elemento, clave = "", variables = {}) {
+    if (!elemento) return;
+
+    if (!clave) {
+        elemento.removeAttribute("data-i18n-msg");
+        elemento.removeAttribute("data-i18n-vars");
+        elemento.textContent = "";
+        return;
+    }
+
+    elemento.setAttribute("data-i18n-msg", clave);
+
+    if (variables && Object.keys(variables).length > 0) {
+        elemento.setAttribute("data-i18n-vars", JSON.stringify(variables));
+    } else {
+        elemento.removeAttribute("data-i18n-vars");
+    }
+
+    elemento.textContent = t(clave, variables);
+}
+
+function traducirMensajesDinamicos() {
+    document.querySelectorAll("[data-i18n-msg]").forEach(el => {
+        const clave = el.getAttribute("data-i18n-msg");
+        let variables = {};
+
+        try {
+            variables = JSON.parse(el.getAttribute("data-i18n-vars") || "{}");
+        } catch {
+            variables = {};
+        }
+
+        el.textContent = t(clave, variables);
+    });
+}
 
 export function cambiarIdioma(nuevoIdioma) {
     if (!traducciones[nuevoIdioma]) return;
@@ -59,8 +96,10 @@ export function cambiarIdioma(nuevoIdioma) {
         }
     });
 
+    // 3. Re-traducir mensajes dinámicos visibles (errores, estados, etc.)
+    traducirMensajesDinamicos();
 
-    // 3. Control de estado visual de los botones de idioma
+    // 4. Control de estado visual de los botones de idioma
     // Cuando añadas un nuevo idioma (ej. francés 'fr'), duplica una línea y cambia el ID y el código de idioma:
     // document.getElementById("btn-fr")?.classList.toggle("activo", nuevoIdioma === "fr");
     document.getElementById("btn-es")?.classList.toggle("activo", nuevoIdioma === "es");

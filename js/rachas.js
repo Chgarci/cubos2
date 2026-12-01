@@ -15,7 +15,7 @@ import {
     obtenerNombreTorneo,
     formatearTiempoWCA
 } from "./format.js";
-import { inicializarIdioma, obtenerIdiomaActual, t} from "./i18n.js";
+import { inicializarIdioma, obtenerIdiomaActual, t, aplicarMensajeI18n } from "./i18n.js";
 
 inicializarIdioma();
 
@@ -31,6 +31,10 @@ const resultado = document.getElementById("resultado");
 const sugerencias = document.getElementById("sugerencias");
 
 const tablaRachas = document.getElementById("tablaRachas");
+
+function mostrarMensaje(clave = "", variables = {}) {
+    aplicarMensajeI18n(mensaje, clave, variables);
+}
 
 
 // ============================================================
@@ -59,7 +63,7 @@ async function buscarRachas() {
 
     if (!texto) {
 
-        mensaje.textContent = "Por favor, escribe un WCA ID o un nombre.";
+        mostrarMensaje("escribe_id_o_nombre");
         resultado.hidden = true;
 
         return;
@@ -69,7 +73,7 @@ async function buscarRachas() {
 
     await procesarBusqueda(texto, {
         lista: sugerencias,
-        mostrarMensaje: texto => { mensaje.textContent = texto; },
+        mostrarMensaje,
         cargar: cargarRachas
     });
 }
@@ -83,7 +87,7 @@ async function cargarRachas(wcaId) {
 
     campoWcaId.value = wcaId;
 
-    mensaje.textContent = t("buscando");
+    mostrarMensaje("buscando");
     resultado.hidden = true;
 
     try {
@@ -94,17 +98,17 @@ async function cargarRachas(wcaId) {
 
         if (ids.length === 0) {
 
-            mensaje.textContent = t("competidor_sin_resultados");
+            mostrarMensaje("competidor_sin_resultados");
 
             return;
         }
 
-        mensaje.textContent = t("cargando_fechas", { hechas: 0, total: ids.length });
+        mostrarMensaje("cargando_fechas", { hechas: 0, total: ids.length });
 
         const fechas = await obtenerFechas(
             ids,
             hechas => {
-                mensaje.textContent = t("cargando_fechas", { hechas, total: ids.length });
+                mostrarMensaje("cargando_fechas", { hechas, total: ids.length });
             }
         );
 
@@ -113,7 +117,7 @@ async function cargarRachas(wcaId) {
 
         mostrarRachas(data, calcularRachas(competiciones));
 
-        mensaje.textContent = "";
+        mostrarMensaje();
 
     } catch (error) {
 
@@ -122,9 +126,9 @@ async function cargarRachas(wcaId) {
         resultado.hidden = true;
 
         if (error.isI18n) {
-            mensaje.textContent = t(error.message, error.context);
+            mostrarMensaje(error.message, error.context);
         } else {
-            mensaje.textContent = t("error_cargar_competidor_fallback");
+            mostrarMensaje("error_cargar_competidor_fallback");
         }
     }
 }

@@ -10,7 +10,7 @@
 import { obtenerCompetidor } from "./api.js";
 import { mostrarPerfil } from "./profile.js";
 import { procesarBusqueda } from "./search.js";
-import { inicializarIdioma, t } from "./i18n.js";
+import { inicializarIdioma, aplicarMensajeI18n } from "./i18n.js";
 import { inicializarCalculadora } from "./BPA_WPA.js";
 
 inicializarIdioma();
@@ -59,7 +59,7 @@ async function buscarCompetidor() {
 
     if (!texto) {
 
-        mostrarMensaje(t("escribe_id_o_nombre"));
+        mostrarMensaje("escribe_id_o_nombre");
 
         perfil.hidden = true;
 
@@ -84,7 +84,7 @@ async function cargarCompetidor(wcaId) {
 
     campoWcaId.value = wcaId;
 
-    mostrarMensaje(t("buscando"));
+    mostrarMensaje("buscando");
 
     perfil.hidden = true;
 
@@ -95,7 +95,7 @@ async function cargarCompetidor(wcaId) {
 
         mostrarPerfil(data);
 
-        mensaje.textContent = "";
+        mostrarMensaje();
 
     } catch (error) {
 
@@ -104,10 +104,10 @@ async function cargarCompetidor(wcaId) {
         perfil.hidden = true;
 
         if (error.isI18n) {
-            mostrarMensaje(t(error.message, error.context));
+            mostrarMensaje(error.message, error.context);
         } else {
             // Error genérico por si falla internet
-            mostrarMensaje(t("error_cargar_competidor_fallback"));
+            mostrarMensaje("error_cargar_competidor_fallback");
         }
     }
 }
@@ -117,9 +117,8 @@ async function cargarCompetidor(wcaId) {
 // MOSTRAR MENSAJE
 // ============================================================
 
-function mostrarMensaje(texto) {
-
-    mensaje.textContent = texto;
+function mostrarMensaje(clave = "", variables = {}) {
+    aplicarMensajeI18n(mensaje, clave, variables);
 }
 
 

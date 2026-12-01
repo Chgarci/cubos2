@@ -53,7 +53,8 @@ export async function procesarBusqueda(
         return cargar(comoId);
     }
 
-    mostrarMensaje(t("buscando_por_nombre"));
+    // mostrarMensaje recibe (clave, variables?) para re-traducir al cambiar idioma
+    mostrarMensaje("buscando_por_nombre");
 
     let personas;
 
@@ -62,15 +63,15 @@ export async function procesarBusqueda(
     } catch (error) {
         console.error(error);
         if (error.isI18n) {
-            mostrarMensaje(t(error.message, error.context));
+            mostrarMensaje(error.message, error.context);
         } else {
-            mostrarMensaje(t("error_buscar_personas_fallback"));
+            mostrarMensaje("error_buscar_personas_fallback");
         }
         return;
     }
 
     if (personas.length === 0) {
-        mostrarMensaje(t("sin_resultados_nombre"));
+        mostrarMensaje("sin_resultados_nombre");
         return;
     }
 
@@ -78,6 +79,6 @@ export async function procesarBusqueda(
         return cargar(personas[0].id); // <-- CORREGIDO: personas[0].id
     }
 
-    mostrarMensaje(t("multiples_resultados"));
+    mostrarMensaje("multiples_resultados");
     mostrarSugerencias(lista, personas, cargar);
 }
