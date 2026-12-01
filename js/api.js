@@ -34,7 +34,7 @@ export async function buscarPersonas(nombre) {
     );
 
     if (!respuesta.ok) {
-        throw new ErrorI18n("error-buscar-persona", {status: respuesta.status, nombre});
+        throw new ErrorI18n("error_buscar_personas", {status: respuesta.status, nombre});
     }
 
     const datos = await respuesta.json();
