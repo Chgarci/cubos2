@@ -6,7 +6,7 @@
 import { API_BASE } from "./config.js";
 import { ErrorI18n } from "./i18n.js";
 
-const WCA_OFICIAL = "https://worldcubeassociation.org";
+const WCA_OFICIAL = "https://www.worldcubeassociation.org/api/v0";
 const COMPETICIONES_BASE = API_BASE.replace("/persons/", "/competitions/");
 const PETICIONES_SIMULTANEAS = 10;
 
