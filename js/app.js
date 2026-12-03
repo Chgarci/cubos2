@@ -5,7 +5,7 @@
 
 import { obtenerCompetidor } from "./api.js";
 import { mostrarPerfil } from "./profile.js";
-import { procesarBusqueda } from "./search.js";
+import { procesarBusqueda, guardarBusquedaReciente, mostrarRecientes } from "./search.js";
 import { inicializarIdioma, aplicarMensajeI18n } from "./i18n.js";
 import { inicializarCalculadora } from "./BPA_WPA.js";
 
@@ -23,12 +23,30 @@ if (botonBuscar) {
 }
 
 if (campoWcaId) {
+    campoWcaId.addEventListener("focus", () => {
+        if (!campoWcaId.value.trim()) {
+            mostrarRecientes(sugerencias, cargarCompetidor);
+        }
+    });
+
+    campoWcaId.addEventListener("input", () => {
+        if (!campoWcaId.value.trim()) {
+            mostrarRecientes(sugerencias, cargarCompetidor);
+        }
+    });
+
     campoWcaId.addEventListener("keydown", evento => {
         if (evento.key === "Enter") {
             buscarCompetidor();
         }
     });
 }
+
+document.addEventListener("click", evento => {
+    if (sugerencias && !evento.target.closest(".buscador, .sugerencias")) {
+        sugerencias.replaceChildren();
+    }
+});
 
 async function buscarCompetidor() {
     const texto = campoWcaId.value.trim();
@@ -60,6 +78,12 @@ async function cargarCompetidor(wcaId) {
         const data = await obtenerCompetidor(wcaId);
 
         await mostrarPerfil(data);
+
+        guardarBusquedaReciente({
+            id: data.id || wcaId,
+            nombre: data.name,
+            pais: data.countryId || data.country
+        });
 
         mostrarMensaje();
     } catch (error) {
