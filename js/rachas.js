@@ -5,7 +5,7 @@
 
 import { obtenerCompetidor, obtenerFechas, obtenerNombreTorneo } from "./api.js";
 import { calcularRachas } from "./streak.js";
-import { procesarBusqueda } from "./search.js";
+import { procesarBusqueda, guardarBusquedaReciente, mostrarRecientes } from "./search.js";
 import {
     obtenerNombreEvento,
     formatearTiempoWCA
@@ -29,9 +29,27 @@ function mostrarMensaje(clave = "", variables = {}) {
 
 botonBuscar.addEventListener("click", buscarRachas);
 
+campoWcaId.addEventListener("focus", () => {
+    if (!campoWcaId.value.trim()) {
+        mostrarRecientes(sugerencias, cargarRachas);
+    }
+});
+
+campoWcaId.addEventListener("input", () => {
+    if (!campoWcaId.value.trim()) {
+        mostrarRecientes(sugerencias, cargarRachas);
+    }
+});
+
 campoWcaId.addEventListener("keydown", evento => {
     if (evento.key === "Enter") {
         buscarRachas();
+    }
+});
+
+document.addEventListener("click", evento => {
+    if (sugerencias && !evento.target.closest(".buscador, .sugerencias")) {
+        sugerencias.replaceChildren();
     }
 });
 
@@ -82,6 +100,12 @@ async function cargarRachas(wcaId) {
         const competiciones = ordenarCronologicamente(data.results, fechas);
 
         await mostrarRachas(data, calcularRachas(competiciones));
+
+        guardarBusquedaReciente({
+            id: data.id || wcaId,
+            nombre: data.name,
+            pais: data.countryId || data.country
+        });
 
         mostrarMensaje();
     } catch (error) {

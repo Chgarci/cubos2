@@ -340,6 +340,31 @@ td {
     border-color: #3498db;
 }
 
+/* ============================================================
+   HISTORIAL DE BÚSQUEDAS RECIENTES
+   ============================================================ */
+
+   .item-reciente {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.item-reciente button:first-child {
+    flex: 1;
+    text-align: left;
+}
+
+.btn-borrar-reciente {
+    width: auto !important;
+    padding: 0.4rem 0.75rem !important;
+    opacity: 0.65;
+}
+
+.btn-borrar-reciente:hover {
+    opacity: 1;
+}
+
 
 /* ============================================================
    FOOTER
