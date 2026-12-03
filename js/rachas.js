@@ -3,25 +3,16 @@
 ** rachas.js
 */
 
-// ============================================================
-// IMPORTS
-// ============================================================
-
-import { obtenerCompetidor, obtenerFechas } from "./api.js";
+import { obtenerCompetidor, obtenerFechas, obtenerNombreTorneo } from "./api.js";
 import { calcularRachas } from "./streak.js";
 import { procesarBusqueda } from "./search.js";
 import {
     obtenerNombreEvento,
-    obtenerNombreTorneo,
     formatearTiempoWCA
 } from "./format.js";
 import { inicializarIdioma, obtenerIdiomaActual, t, aplicarMensajeI18n } from "./i18n.js";
 
 inicializarIdioma();
-
-// ============================================================
-// ELEMENTOS DEL HTML
-// ============================================================
 
 const botonBuscar = document.getElementById("buscarBtn");
 const campoWcaId = document.getElementById("wcaIdInput");
@@ -36,36 +27,22 @@ function mostrarMensaje(clave = "", variables = {}) {
     aplicarMensajeI18n(mensaje, clave, variables);
 }
 
-
-// ============================================================
-// EVENTOS
-// ============================================================
-
 botonBuscar.addEventListener("click", buscarRachas);
 
 campoWcaId.addEventListener("keydown", evento => {
-
     if (evento.key === "Enter") {
         buscarRachas();
     }
 });
 
-
-// ============================================================
-// BUSCAR RACHAS
-// ============================================================
-
 async function buscarRachas() {
-
     const texto = campoWcaId.value.trim();
 
     sugerencias.replaceChildren();
 
     if (!texto) {
-
         mostrarMensaje("escribe_id_o_nombre");
         resultado.hidden = true;
-
         return;
     }
 
@@ -78,28 +55,18 @@ async function buscarRachas() {
     });
 }
 
-
-// ============================================================
-// CARGAR RACHAS (ya con WCA ID)
-// ============================================================
-
 async function cargarRachas(wcaId) {
-
     campoWcaId.value = wcaId;
 
     mostrarMensaje("buscando");
     resultado.hidden = true;
 
     try {
-
         const data = await obtenerCompetidor(wcaId);
-
         const ids = Object.keys(data.results || {});
 
         if (ids.length === 0) {
-
             mostrarMensaje("competidor_sin_resultados");
-
             return;
         }
 
@@ -112,17 +79,13 @@ async function cargarRachas(wcaId) {
             }
         );
 
-        const competiciones =
-            ordenarCronologicamente(data.results, fechas);
+        const competiciones = ordenarCronologicamente(data.results, fechas);
 
-        mostrarRachas(data, calcularRachas(competiciones));
+        await mostrarRachas(data, calcularRachas(competiciones));
 
         mostrarMensaje();
-
     } catch (error) {
-
         console.error(error);
-
         resultado.hidden = true;
 
         if (error.isI18n) {
@@ -133,16 +96,7 @@ async function cargarRachas(wcaId) {
     }
 }
 
-
-// ============================================================
-// ORDENAR DE MÁS ANTIGUA A MÁS RECIENTE
-// El JSON viene de más reciente a más antigua: lo invertimos y,
-// si tenemos todas las fechas, ordenamos por fecha (el orden
-// previo desempata las competiciones del mismo día).
-// ============================================================
-
 function ordenarCronologicamente(results, fechas) {
-
     const lista = Object.keys(results)
         .reverse()
         .map(id => ({
@@ -158,23 +112,16 @@ function ordenarCronologicamente(results, fechas) {
     return lista;
 }
 
-
-// ============================================================
-// FORMATO
-// ============================================================
-
 function formatearFecha(fecha) {
-
     if (!fecha) {
         return "-";
     }
 
     const idioma = obtenerIdiomaActual();
-    // añadir idiomas al mapaLocales si es necesario
     const mapaLocales = {
         es: "es-ES",
         en: "en-US"
-    }
+    };
 
     const locale = mapaLocales[idioma] || "es-ES";
 
@@ -184,84 +131,49 @@ function formatearFecha(fecha) {
     );
 }
 
-function describirRango(primera, ultima) {
+async function describirRango(primera, ultima) {
+    const nombrePrimera = await obtenerNombreTorneo(primera.id);
 
     if (primera.id === ultima.id) {
-        return obtenerNombreTorneo(primera.id);
+        return nombrePrimera;
     }
 
-    return `${obtenerNombreTorneo(primera.id)} → ` +
-           obtenerNombreTorneo(ultima.id);
+    const nombreUltima = await obtenerNombreTorneo(ultima.id);
+    return `${nombrePrimera} → ${nombreUltima}`;
 }
 
 function textoCompeticiones(n) {
     return n === 1 ? t("competicion_singular") : t("competicion_plural");
 }
 
-
-// ============================================================
-// MOSTRAR RESULTADO
-// ============================================================
-
-function mostrarRachas(data, rachas) {
-
+async function mostrarRachas(data, rachas) {
     const { detalle, actual, maxima } = rachas;
     const total = detalle.length;
 
-    document.getElementById("nombre").textContent =
-        data.name || "Sin nombre";
+    document.getElementById("nombre").textContent = data.name || "Sin nombre";
+    document.getElementById("wcaId").textContent = data.id || "-";
+    document.getElementById("totalCompeticiones").textContent = total;
 
-    document.getElementById("wcaId").textContent =
-        data.id || "-";
-
-    document.getElementById("totalCompeticiones").textContent =
-        total;
-
-
-    // ------------------------------------------------------
-    // RACHA ACTUAL
-    // ------------------------------------------------------
-
-    document.getElementById("rachaActual").textContent =
-        actual;
-
-    document.getElementById("unidadActual").textContent =
-        textoCompeticiones(actual);
-
+    document.getElementById("rachaActual").textContent = actual;
+    document.getElementById("unidadActual").textContent = textoCompeticiones(actual);
     document.getElementById("detalleActual").textContent =
         actual > 0
-            ? describirRango(detalle[total - actual], detalle[total - 1])
+            ? await describirRango(detalle[total - actual], detalle[total - 1])
             : t("sin_racha_activa");
 
-
-    // ------------------------------------------------------
-    // RACHA MÁS LARGA
-    // ------------------------------------------------------
-
-    document.getElementById("rachaMaxima").textContent =
-        maxima.longitud;
-
-    document.getElementById("unidadMaxima").textContent =
-        textoCompeticiones(maxima.longitud);
-
+    document.getElementById("rachaMaxima").textContent = maxima.longitud;
+    document.getElementById("unidadMaxima").textContent = textoCompeticiones(maxima.longitud);
     document.getElementById("detalleMaxima").textContent =
         maxima.longitud > 0
-            ? describirRango(detalle[maxima.inicio], detalle[maxima.fin])
+            ? await describirRango(detalle[maxima.inicio], detalle[maxima.fin])
             : t("nunca_pr");
 
-
-    construirTabla(rachas);
+    await construirTabla(rachas);
 
     resultado.hidden = false;
 }
 
-
-// ============================================================
-// TABLA (de la más reciente a la más antigua)
-// ============================================================
-
 function crear(etiqueta, clase, texto) {
-
     const elemento = document.createElement(etiqueta);
 
     if (clase) {
@@ -275,16 +187,19 @@ function crear(etiqueta, clase, texto) {
     return elemento;
 }
 
-function construirTabla({ detalle, actual, maxima }) {
-
+async function construirTabla({ detalle, actual, maxima }) {
     tablaRachas.replaceChildren();
 
     const total = detalle.length;
 
+    const nombresResueltos = await Promise.all(
+        detalle.map(comp => obtenerNombreTorneo(comp.id))
+    );
+
+    const fragmento = document.createDocumentFragment();
+
     for (let i = total - 1; i >= 0; i--) {
-
         const competicion = detalle[i];
-
         const fila = document.createElement("tr");
 
         if (i >= maxima.inicio && i <= maxima.fin) {
@@ -295,31 +210,23 @@ function construirTabla({ detalle, actual, maxima }) {
             fila.classList.add("fila-racha-actual");
         }
 
-
-        // Torneo
         fila.appendChild(
-            crear("td", "", obtenerNombreTorneo(competicion.id))
+            crear("td", "", nombresResueltos[i])
         );
 
-        // Fecha
         fila.appendChild(
             crear("td", "celda-fecha", formatearFecha(competicion.fecha))
         );
 
-        // PRs conseguidos
         const celdaPRs = document.createElement("td");
 
         if (competicion.prs.length === 0) {
             celdaPRs.appendChild(
-                // Traducimos el texto indicativo de que no hubo récords
                 crear("span", "sin-pr", t("sin_pr"))
             );
         } else {
             competicion.prs.forEach(pr => {
-                // Traducimos los tipos de récord (Single / Average)
                 const tipo = pr.tipo === "single" ? t("single_corto") : t("average_corto");
-                
-                // Traducimos el sufijo de empate si corresponde
                 const sufijoEmpate = pr.empate ? t("pr_empate_sufijo") : "";
 
                 const texto =
@@ -340,14 +247,8 @@ function construirTabla({ detalle, actual, maxima }) {
 
         fila.appendChild(celdaPRs);
 
-        // Nº de PRs de single y de average en esta competición
-        const totalSingles = competicion.prs.filter(
-            pr => pr.tipo === "single"
-        ).length;
-
-        const totalAverages = competicion.prs.filter(
-            pr => pr.tipo === "average"
-        ).length;
+        const totalSingles = competicion.prs.filter(pr => pr.tipo === "single").length;
+        const totalAverages = competicion.prs.filter(pr => pr.tipo === "average").length;
 
         fila.appendChild(
             crear("td", "celda-numero numero-single", totalSingles || "-")
@@ -357,11 +258,12 @@ function construirTabla({ detalle, actual, maxima }) {
             crear("td", "celda-numero numero-average", totalAverages || "-")
         );
 
-        // Racha en ese momento
         fila.appendChild(
             crear("td", "celda-racha", competicion.racha || "-")
         );
 
-        tablaRachas.appendChild(fila);
+        fragmento.appendChild(fila);
     }
+
+    tablaRachas.appendChild(fragmento);
 }

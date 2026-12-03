@@ -25,26 +25,60 @@ export function obtenerNombreEvento(idEvento) {
 }
 
 
-export function obtenerNombreTorneo(nombreTorneo) {
+// export function obtenerNombreTorneo(nombreTorneo) {
 
-    if (!nombreTorneo) {
-        return "";
-    }
+//     if (!nombreTorneo) {
+//         return 
+;
+//     }
+
+//     return nombreTorneo
+//         .replace(
+//             /([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g,
+//             "$1 $2"
+//         )
+//         .replace(
+//             /([A-Za-zÁÉÍÓÚÑ])(\d)/g,
+//             "$1 $2"
+//         )
+//         .replace(
+//             /(\d)([A-Za-zÁÉÍÓÚÑ])/g,
+//             "$1 $2"
+//         );
+// }
+
+export function obtenerNombreTorneo(nombreTorneo) {
+    if (!nombreTorneo || typeof nombreTorneo !== "string") return "";
 
     return nombreTorneo
+        // 1. Separa dimensiones ("NxN", "3x3") y siglas con número ("UC3M") de la siguiente palabra
+        .replace(/([N\d]+x[N\d]+|[A-Z]+\d+[A-Z])(?=[A-Z][a-z])/g, "$1 ")
+        // 2. Separa número de intento pegado al año ("Attempt22021" -> "Attempt 2 2021")
+        .replace(/([A-Za-zÁÉÍÓÚÑáéíóúñ])(\d)(20\d{2})\b/g, "$1 $2 $3")
+        // 3. Separa minúscula+mayúscula (protegiendo NxN) y siglas+palabra (protegiendo UC3M)
+        .replace(/(?<![N\d]x)([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g, "$1 $2")
+        .replace(/(?<![A-Z]\d)([A-ZÁÉÍÓÚÑ]+)([A-ZÁÉÍÓÚÑ][a-záéíóúñ])/g, "$1 $2")
+        // 4. Separa letras y números (protegiendo 3x3, UC3M y ordinales 10th)
+        .replace(/(?<!x)([A-Za-zÁÉÍÓÚÑáéíóúñ])(\d)(?![A-Z])/g, "$1 $2")
+        .replace(/(\d)(?!(?:x|th\b))([A-Za-zÁÉÍÓÚÑáéíóúñ])/g, "$1 $2")
+        // 5. Separa conectores pegados seguros (sin "de" ni "i" sueltos para no romper Adelaide/Northside/Euskadi)
         .replace(
-            /([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g,
-            "$1 $2"
+            /([a-záéíóúñ]{3,})(de la|dela|del|in|for|the|at|et|says|super)\s+(?=[A-ZÁÉÍÓÚÑ])/g,
+            (_, a, b) => `${a} ${b === "dela" ? "de la" : b} `
         )
-        .replace(
-            /([A-Za-zÁÉÍÓÚÑ])(\d)/g,
-            "$1 $2"
-        )
-        .replace(
-            /(\d)([A-Za-zÁÉÍÓÚÑ])/g,
-            "$1 $2"
-        );
+        // 6. Excepciones puntuales con "de" / "i" que sí son preposiciones
+        .replace(/\b(Open|Torneo|Sammen)(de|i)\s+(?=[A-ZÁÉÍÓÚÑ])/g, "$1 $2 ")
+        .replace(/\s+/g, " ")
+        .trim();
 }
+
+
+
+
+
+
+
+
 
 
 export function formatearTiempoWCA(
