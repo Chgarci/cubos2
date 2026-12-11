@@ -18,7 +18,7 @@ export class ErrorI18n extends Error {
 
 // Idioma por defecto (mira si hay uno guardado o usa el del navegador)
 // 1. Define los idiomas que tu aplicación realmente tiene disponibles
-const IDIOMAS_SOPORTADOS = ["es", "en"];
+const IDIOMAS_SOPORTADOS = ["es", "en", "ca"];
 
 // 2. Detecta el idioma del navegador de forma limpia (ej: "fr-FR" -> "fr")
 const idiomaNavegador = navigator.language.split("-")[0];
@@ -104,6 +104,7 @@ export function cambiarIdioma(nuevoIdioma) {
     // document.getElementById("btn-fr")?.classList.toggle("activo", nuevoIdioma === "fr");
     document.getElementById("btn-es")?.classList.toggle("activo", nuevoIdioma === "es");
     document.getElementById("btn-en")?.classList.toggle("activo", nuevoIdioma === "en");
+    document.getElementById("btn-ca")?.classList.toggle("activo", nuevoIdioma === "ca");
 }
 
 // Devuelve el idioma activo para usarlo en tus otros scripts
@@ -119,6 +120,7 @@ export function obtenerIdiomaActual() {
 export function inicializarIdioma() {
     document.getElementById("btn-es")?.addEventListener("click", () => cambiarIdioma("es"));
     document.getElementById("btn-en")?.addEventListener("click", () => cambiarIdioma("en"));
+    document.getElementById("btn-ca")?.addEventListener("click", () => cambiarIdioma("ca"));
     
     // Aplicar el idioma guardado al cargar la web
     cambiarIdioma(idiomaActual);
