@@ -66,7 +66,7 @@ describe('Pruebas de la Calculadora BPA y WPA (Reglas WCA)', () => {
 
         test('[Ao5] Un solo DNF debe tratarse como el peor tiempo y ser descartado', () => {
             const tiempos = [8.50, 9.00, 8.20, 7.90, Infinity];
-            expect(calcularPromedioWCA(tiempos, 'ao5')).toBe('8.56');
+            expect(calcularPromedioWCA(tiempos, 'ao5')).toBe('8.57');
         });
 
         test('[Ao5] Dos o más DNF deben resultar automáticamente en DNF', () => {
@@ -74,9 +74,9 @@ describe('Pruebas de la Calculadora BPA y WPA (Reglas WCA)', () => {
             expect(calcularPromedioWCA(tiempos, 'ao5')).toBe('DNF');
         });
 
-        test('[Mo3] Debe hacer la media aritmética pura de 3 tiempos con truncamiento', () => {
+        test('[Mo3] Debe hacer la media aritmética pura de 3 tiempos con redondeo', () => {
             const tiempos = [10.00, 10.00, 10.02];
-            expect(calcularPromedioWCA(tiempos, 'mo3')).toBe('10.00');
+            expect(calcularPromedioWCA(tiempos, 'mo3')).toBe('10.01');
         });
 
         test('[Mo3] Un solo DNF en Mo3 debe arruinar la media completa', () => {
